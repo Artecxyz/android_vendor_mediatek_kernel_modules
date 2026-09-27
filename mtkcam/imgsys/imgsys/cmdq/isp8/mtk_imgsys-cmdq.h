@@ -319,3 +319,6 @@ struct imgsys_cmdq_cust_data {
 };
 
 #endif /* _MTK_IMGSYS_CMDQ_H_ */
+
+void mtk_imgsys_cmdq_mod_get(struct mtk_imgsys_dev *imgsys_dev);
+void mtk_imgsys_cmdq_mod_put(struct mtk_imgsys_dev *imgsys_dev);

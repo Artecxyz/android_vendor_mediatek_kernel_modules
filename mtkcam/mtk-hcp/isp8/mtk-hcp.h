@@ -10,6 +10,8 @@
 #include <linux/dma-direction.h>
 #include <linux/dma-heap.h>
 #include <linux/fdtable.h>
+#include <linux/cdev.h>
+#include <linux/cdev.h>
 #include <linux/mutex.h>
 #include <linux/platform_device.h>
 #include <linux/scatterlist.h>
