@@ -14,7 +14,14 @@ else
 $(info ======== MET Built in ... ========)
 endif
 
+ifeq ($(notdir $(src)),common)
+MET_ROOT_DIR := $(patsubst %/common,%,$(if $(filter /%,$(src)),,$(srctree)/)$(src))
+MET_COMMON_DIR := $(MET_ROOT_DIR)/common
+MET_API_DIR := $(MET_ROOT_DIR)/met_api
+MET_CORE :=
+else
 MET_CORE := common
+endif
 
 obj-$(CONFIG_MTK_MET) := met.o
 
