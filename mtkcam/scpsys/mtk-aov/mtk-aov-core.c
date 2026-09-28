@@ -1796,4 +1796,4 @@ int reset_sensor_flow(void *arg)
 	return 0;
 }
 
-MODULE_IMPORT_NS(DMA_BUF);
+MODULE_IMPORT_NS("DMA_BUF");
