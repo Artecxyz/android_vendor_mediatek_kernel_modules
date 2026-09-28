@@ -63,6 +63,7 @@ obj-y += $(MODULE_NAME).o
 else
 $(info [fm_drv:Kbuild] $(MODULE_NAME) is kernel module)
 obj-m += $(MODULE_NAME).o
+obj-$(CONFIG_MTK_COMBO) += $(MODULE_NAME).o
 endif
 
 ###############################################################################
@@ -187,4 +188,3 @@ $(MODULE_NAME)-objs += $($(FM_CHIP)-objs)
 #obj-$(CONFIG_MTK_FMRADIO) += private/
 
 obj-y += dummy.o
-

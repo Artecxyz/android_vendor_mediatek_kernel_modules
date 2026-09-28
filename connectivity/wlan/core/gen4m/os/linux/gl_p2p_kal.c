@@ -1813,7 +1813,7 @@ kalP2PGOStationUpdate(struct GLUE_INFO *prGlueInfo,
 #endif
 #endif
 
-		cfg80211_new_sta(prP2pGlueInfo->aprRoleHandler,
+		cfg80211_new_sta(prP2pGlueInfo->aprRoleHandler->ieee80211_ptr,
 			aucBssid,
 			&rStationInfo, GFP_KERNEL);
 	} else {
@@ -1848,7 +1848,7 @@ kalP2PGOStationUpdate(struct GLUE_INFO *prGlueInfo,
 #endif
 #endif
 
-			cfg80211_del_sta_sinfo(prP2pGlueInfo->aprRoleHandler,
+			cfg80211_del_sta_sinfo(prP2pGlueInfo->aprRoleHandler->ieee80211_ptr,
 				aucBssid, &rStationInfo, GFP_KERNEL);
 		}
 #if CFG_STAINFO_FEATURE
@@ -1887,7 +1887,7 @@ void kalP2PRddDetectUpdate(struct GLUE_INFO *prGlueInfo,
 		/* cac start disable for next cac slot
 		 * if enable in dfs channel
 		 */
-		prGlueP2pInfo->prWdev->cac_started = FALSE;
+		prGlueP2pInfo->prWdev->links[0].cac_started = FALSE;
 		DBGLOG(INIT, INFO,
 			"Update to OS\n");
 		if (prGlueP2pInfo->chandefCsa.chan) {
@@ -1945,7 +1945,8 @@ void kalP2PCacStartedUpdate(struct GLUE_INFO *prGlueInfo,
 		cfg80211_cac_event(
 			prNetdevice,
 			&prGlueP2pInfo->chandefCsa,
-			NL80211_RADAR_CAC_STARTED, GFP_KERNEL);
+			NL80211_RADAR_CAC_STARTED, GFP_KERNEL,
+			0);
 #else
 		cfg80211_cac_event(
 			prNetdevice,
@@ -2001,7 +2002,8 @@ void kalP2PCacFinishedUpdate(struct GLUE_INFO *prGlueInfo,
 		cfg80211_cac_event(
 			prNetdevice,
 			&prGlueP2pInfo->chandefCsa,
-			NL80211_RADAR_CAC_FINISHED, GFP_KERNEL);
+			NL80211_RADAR_CAC_FINISHED, GFP_KERNEL,
+			0);
 #else
 		cfg80211_cac_event(
 			prNetdevice,
@@ -3583,7 +3585,7 @@ void kalP2pStopApInterface(struct ADAPTER *prAdapter,
 	DBGLOG(P2P, INFO, "AP interface (%s) leaving.\n",
 		prNetdevice->name);
 
-	cfg80211_stop_iface(wiphy, prNetdevice->ieee80211_ptr, GFP_KERNEL);
+	cfg80211_stop_link(wiphy, prNetdevice->ieee80211_ptr, 0, GFP_KERNEL);
 }
 
 #endif /* CFG_ENABLE_WIFI_DIRECT */
