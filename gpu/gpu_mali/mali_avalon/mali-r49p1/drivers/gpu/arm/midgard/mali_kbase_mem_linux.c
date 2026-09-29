@@ -24,6 +24,7 @@
  */
 
 #include <linux/compat.h>
+#include <hw_access/mali_kbase_hw_access_regmap_legacy.h>
 #include <linux/kernel.h>
 #include <linux/bug.h>
 #include <linux/mm.h>

@@ -3,6 +3,7 @@
  * Copyright (c) 2023 MediaTek Inc.
  */
 #include "mali_kbase.h"
+#include <linux/of.h>
 #include <linux/scmi_protocol.h>
 #include <tinysys-scmi.h>
 #include "mtk_gpu_power_model_sspm_ipi.h"

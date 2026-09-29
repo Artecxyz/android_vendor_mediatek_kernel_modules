@@ -20,6 +20,7 @@
  */
 
 #include <linux/fdtable.h>
+#include <linux/of.h>
 #include <linux/module.h>
 
 #include <linux/delay.h>

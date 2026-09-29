@@ -20,6 +20,7 @@
  */
 
 #include <mali_kbase.h>
+#include <linux/of.h>
 #include <mali_kbase_reset_gpu.h>
 #include <linux/version.h>
 

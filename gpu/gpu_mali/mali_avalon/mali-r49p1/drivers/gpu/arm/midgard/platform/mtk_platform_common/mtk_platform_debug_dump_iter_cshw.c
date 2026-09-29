@@ -4,6 +4,7 @@
  */
 
 #include <mali_kbase.h>
+#include <hw_access/mali_kbase_hw_access_regmap_legacy.h>
 #include <mali_kbase_defs.h>
 
 #include "mtk_platform_debug.h"

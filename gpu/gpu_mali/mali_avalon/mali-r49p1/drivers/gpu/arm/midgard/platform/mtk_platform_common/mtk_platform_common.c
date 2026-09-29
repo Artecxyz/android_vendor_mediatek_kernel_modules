@@ -4,6 +4,7 @@
  */
 
 #include <mali_kbase.h>
+#include <linux/of.h>
 #include <linux/proc_fs.h>
 #include <linux/seq_file.h>
 #include <linux/sysfs.h>

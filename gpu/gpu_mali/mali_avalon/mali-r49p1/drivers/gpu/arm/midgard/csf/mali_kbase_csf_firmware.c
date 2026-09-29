@@ -20,6 +20,7 @@
  */
 
 #include "mali_kbase.h"
+#include <linux/of.h>
 #include "mali_kbase_csf_firmware_cfg.h"
 #include "mali_kbase_csf_firmware_log.h"
 #include "mali_kbase_csf_firmware_core_dump.h"

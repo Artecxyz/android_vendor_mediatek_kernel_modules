@@ -20,6 +20,7 @@
  */
 
 #include <mali_kbase.h>
+#include <hw_access/mali_kbase_hw_access_regmap_legacy.h>
 #include <gpu/mali_kbase_gpu_fault.h>
 #include <mali_kbase_reset_gpu.h>
 #include "mali_kbase_csf.h"

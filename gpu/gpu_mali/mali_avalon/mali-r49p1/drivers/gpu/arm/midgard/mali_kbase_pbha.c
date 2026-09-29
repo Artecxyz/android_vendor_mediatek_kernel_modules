@@ -21,6 +21,7 @@
 
 #include "mali_kbase_pbha.h"
 
+#include <linux/of.h>
 #include <device/mali_kbase_device.h>
 #include <mali_kbase.h>
 
