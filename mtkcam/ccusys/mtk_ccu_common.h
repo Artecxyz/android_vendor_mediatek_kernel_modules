@@ -26,7 +26,7 @@
 #define MTK_CCU_CAM_MAIN_NAME       "ccucammain"
 
 #if defined(SECURE_CCU)
-#define CCU_FW_NAME					"lib3a.ccu_dummy"
+#define CCU_FW_NAME					"lib3a.ccu"
 #else
 #define CCU_FW_NAME					"lib3a.ccu"
 #endif
