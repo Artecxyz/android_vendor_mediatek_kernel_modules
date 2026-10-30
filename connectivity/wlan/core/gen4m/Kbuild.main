@@ -96,7 +96,7 @@ ifeq ($(KBUILD_MODPOST_FAIL_ON_WARNINGS),)
 endif
 
 DRIVER_BUILD_DATE=$(shell date +%Y%m%d%H%M%S)
-ccflags-y += -DDRIVER_BUILD_DATE='"$(DRIVER_BUILD_DATE)"'
+CFLAGS_os/linux/gl_wext_priv.o += -DDRIVER_BUILD_DATE='"$(DRIVER_BUILD_DATE)"'
 # ---------------------------------------------------
 # Compile Options
 # ---------------------------------------------------
