@@ -13,6 +13,7 @@
 #include <linux/rpmsg/mtk_ccd_rpmsg.h>
 #include <uapi/linux/mtk_ccd_controls.h>
 #include <linux/version.h>
+#include <linux/rodin_vendor_fw.h>
 
 #include "remoteproc_internal.h"
 #include "iommu_debug.h"
@@ -20,9 +21,8 @@
 #define CCD_DEV_NAME	"mtk_ccd"
 #define MAX_CODE_SIZE 0x500000
 
-#define CCD_BOOT_FIRST_DELAY_MS	3000
 #define CCD_BOOT_RETRY_MS	1000
-#define CCD_BOOT_MAX_ATTEMPTS	30
+#define CCD_BOOT_MAX_ATTEMPTS	3
 
 char ccd_firmware[100] = {0};
 
@@ -381,6 +381,8 @@ static void ccd_boot_work(struct work_struct *work)
 	struct mtk_ccd *ccd = container_of(dwork, struct mtk_ccd, boot_work);
 	int ret;
 
+	rodin_vendor_fw_wait();
+
 	ret = rproc_boot(ccd->rproc);
 	if (!ret) {
 		dev_info(ccd->dev, "ccd firmware booted, retried %d attempt(s)\n",
@@ -493,8 +495,7 @@ static int ccd_probe(struct platform_device *pdev)
 	mtk_create_client_msgdevice(ccd->rpmsg_subdev);
 
 	INIT_DELAYED_WORK(&ccd->boot_work, ccd_boot_work);
-	schedule_delayed_work(&ccd->boot_work,
-			      msecs_to_jiffies(CCD_BOOT_FIRST_DELAY_MS));
+	schedule_delayed_work(&ccd->boot_work, 0);
 
 	return 0;
 
