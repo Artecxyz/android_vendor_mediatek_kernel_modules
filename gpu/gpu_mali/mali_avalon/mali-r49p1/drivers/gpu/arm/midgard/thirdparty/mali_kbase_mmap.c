@@ -124,13 +124,15 @@ static bool align_and_check(unsigned long *gap_end, unsigned long gap_start,
  * ensured that the gap does not end on a 4GB boundary, and for the case when
  * memory needs to be confined within a 4GB chunk.
  *
- * On kernels >= 6.1 the rb-tree helpers are gone; the identical
- * hole-by-hole top-down scan is replayed with a vma_iterator
- * (descending from TASK_SIZE via vma_prev()), one align_and_check()
- * probe per hole. This replaces the previous mas_empty_area_rev()
- * retry loop, whose re-entrant rewind gave no termination guarantee
- * once align_and_check() permanently rejected the highest empty
- * area.
+ * On kernels >= 6.1 the rb-tree helpers are gone; the same top-down
+ * hole probe is instead driven by the maple tree's reverse gap query
+ * (mas_empty_area_rev(), which is the body of the internal
+ * vma_iter_area_highest()), so a probe costs O(log n) instead of a
+ * walk over every VMA. If align_and_check() permanently rejects the
+ * highest gap, the search ceiling is pulled below that gap and the
+ * query is retried; the ceiling strictly decreases every round, so
+ * termination does not depend on the maple iterator's rewind
+ * behaviour.
  *
  * Return: address of the found gap end (high limit) if area is found;
  *         -ENOMEM if search is unsuccessful
@@ -229,7 +231,7 @@ check_current:
 		}
 	}
 #else
-	unsigned long length, low_limit, high_limit, gap_start, gap_end;
+	unsigned long length, high_limit, gap_start, gap_end, hole_start;
 	struct mm_struct *mm = current->mm;
 	struct vm_area_struct *vma;
 	struct vma_iterator vmi;
@@ -239,65 +241,30 @@ check_current:
 	if (length < info->length)
 		return -ENOMEM;
 
-	/*
-	 * Adjust search limits by the desired length.
-	 * See implementation comment at top of unmapped_area().
-	 */
-	gap_end = info->high_limit;
-	if (gap_end < length)
+	if (info->high_limit <= info->low_limit)
 		return -ENOMEM;
-	high_limit = gap_end - length;
 
-	if (info->low_limit > high_limit)
-		return -ENOMEM;
-	low_limit = info->low_limit + length;
+	high_limit = info->high_limit;
 
-	/*
-	 * Replay the rb-tree algorithm below for kernels < 6.1 on the maple
-	 * tree: walk the VMAs in descending address order and probe the hole
-	 * above each one, from the top down, one align_and_check() per hole.
-	 *
-	 * Start from TASK_SIZE, not info->high_limit: vma_prev() returns the
-	 * VMA ending at or before the iterator position, so a VMA straddling
-	 * the search ceiling would be skipped from a info->high_limit start
-	 * and its mapped body would be wrongly counted as hole space.
-	 */
-	vma_iter_init(&vmi, mm, TASK_SIZE);
-
-	for (vma = vma_prev(&vmi); vma; vma = vma_prev(&vmi)) {
-		gap_start = vma->vm_end;
-
-		/* Clip the hole top with the original high_limit. */
-		if (gap_end > info->high_limit)
-			gap_end = info->high_limit;
-
-		if (gap_start <= high_limit && gap_end - gap_start >= length) {
-			if (align_and_check(&gap_end, gap_start, info, is_shader_code,
-					    is_same_4gb_page))
-				return gap_end;
-		}
-
-		/* The next hole's top is this VMA's start; once the hole tops
-		 * drop below the adjusted low limit, every remaining hole is
-		 * lower still.
-		 */
-		gap_end = vma->vm_start;
-		if (gap_end < low_limit)
+	for (;;) {
+		vma_iter_init(&vmi, mm, 0);
+		if (mas_empty_area_rev(&vmi.mas, info->low_limit, high_limit - 1, length))
 			return -ENOMEM;
-	}
 
-	/*
-	 * The hole below the lowest VMA (the whole range when no VMA was
-	 * visited): its floor is 0, align_and_check() enforces
-	 * info->low_limit.
-	 */
-	gap_start = 0;
-	if (gap_end > info->high_limit)
-		gap_end = info->high_limit;
-	if (gap_end - gap_start >= length) {
-		if (align_and_check(&gap_end, gap_start, info, is_shader_code,
+		gap_start = vmi.mas.index;
+		gap_end = vmi.mas.last + 1;
+
+		vma_iter_init(&vmi, mm, gap_start);
+		vma = vma_prev(&vmi);
+		hole_start = vma ? vma->vm_end : 0;
+
+		if (align_and_check(&gap_end, hole_start, info, is_shader_code,
 				    is_same_4gb_page))
 			return gap_end;
+
+		if (gap_start <= info->low_limit)
+			return -ENOMEM;
+		high_limit = gap_start;
 	}
 #endif
 	return -ENOMEM;
