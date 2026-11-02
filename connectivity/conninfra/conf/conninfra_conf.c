@@ -518,7 +518,8 @@ static int conf_parse(const char *pInBuf, unsigned int size)
 	return 0;
 }
 
-static int platform_request_firmware(char *patch_name, osal_firmware **ppPatch)
+static int platform_request_firmware(char *patch_name, osal_firmware **ppPatch,
+				     bool no_uevent)
 {
 	int ret;
 	osal_firmware *fw = NULL;
@@ -530,7 +531,12 @@ static int platform_request_firmware(char *patch_name, osal_firmware **ppPatch)
 
 	*ppPatch = NULL;
 	do {
-		ret = request_firmware((const struct firmware **)&fw,
+		if (no_uevent)
+			ret = request_firmware_direct(
+					(const struct firmware **)&fw,
+					patch_name, NULL);
+		else
+			ret = request_firmware((const struct firmware **)&fw,
 							patch_name, NULL);
 		if (ret == -EAGAIN) {
 			pr_err("failed to open or read!(%s), retry again!\n",
@@ -562,7 +568,7 @@ static int platform_release_firmware(osal_firmware **ppPatch)
 /*
  * Built-in probe runs before first-stage init mounts /vendor, so the
  * first conninfra_conf_init() typically misses conninfra.cfg (-ENOENT).
- * Re-run it from a work item until the file shows up (A-51).
+ * Re-run it from a work item until the file shows up.
  */
 #define CONFINFRA_CONF_RETRY_MAX 30
 static int conninfra_conf_init_internal(bool wait_for_fw);
@@ -576,6 +582,7 @@ static void conninfra_conf_retry_fn(struct work_struct *work)
 	if (conninfra_conf_init_internal(true) == 0) {
 		pr_info("conninfra.cfg loaded on retry #%d\n",
 			conninfra_conf_retry_cnt);
+		conninfra_conf_retry_cnt = 0;
 		return;
 	}
 	if (++conninfra_conf_retry_cnt <= CONFINFRA_CONF_RETRY_MAX) {
@@ -617,7 +624,8 @@ static int conninfra_conf_init_internal(bool wait_for_fw)
 
 	if (0 ==
 	    platform_request_firmware(&g_conninfra_conf.conf_name[0],
-					(osal_firmware **) &conf_inst)) {
+					(osal_firmware **) &conf_inst,
+					wait_for_fw)) {
 		/*get full name patch success */
 		pr_debug("get full file name(%s) buf(0x%p) size(%zu)\n",
 			      &g_conninfra_conf.conf_name[0], conf_inst->data,
