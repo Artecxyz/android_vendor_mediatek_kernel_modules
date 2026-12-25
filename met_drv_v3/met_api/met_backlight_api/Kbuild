@@ -14,7 +14,6 @@ include $(src)/Kbuild
 override src := $(ORIGIN_SRC)
 
 obj-$(CONFIG_MTK_MET) := met_backlight_api.o
-met_backlight_api-y := met_backlight_api.o
 ccflags-y += -I$(MET_ROOT_DIR)/met_api
 ccflags-y += -I$(MET_ROOT_DIR)/common
 endif

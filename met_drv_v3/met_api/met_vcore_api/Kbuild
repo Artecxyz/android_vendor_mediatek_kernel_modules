@@ -7,7 +7,6 @@ include $(src)/Kbuild
 override src := $(ORIGIN_SRC)
 
 obj-$(CONFIG_MTK_MET) := met_vcore_api.o
-met_vcore_api-y := met_vcore_api.o
 ccflags-y += -I$(MET_ROOT_DIR)/met_api
 ccflags-y += -I$(MET_ROOT_DIR)/common
 endif

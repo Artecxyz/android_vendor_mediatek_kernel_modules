@@ -11,7 +11,6 @@ ifneq ("$(wildcard $(MET_ROOT_DIR)/../met_drv_secure_v3)","")
 endif
 
 obj-$(CONFIG_MTK_MET) := met_scmi_api.o
-met_scmi_api-y := met_scmi_api.o
 ccflags-y += -I$(MET_ROOT_DIR)/met_api
 ccflags-y += -I$(MET_ROOT_DIR)/common
 endif
