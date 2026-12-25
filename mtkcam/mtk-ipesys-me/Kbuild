@@ -9,7 +9,9 @@ endif
 KO_CODE_PATH := $(if $(filter /%,$(src)),,$(srctree)/)$(src)
 
 ccflags-y += -I$(src)/../mtk-hcp
-ccflags-$(CONFIG_MTK_CMDQ_MBOX_EXT) += -I$(DEVICE_MODULES_PATH)/drivers/misc/mediatek/cmdq/mailbox/
+ifneq ($(filter y m,$(CONFIG_MTK_CMDQ_MBOX_EXT)),)
+ccflags-y += -I$(DEVICE_MODULES_PATH)/drivers/misc/mediatek/cmdq/mailbox/
+endif
 ccflags-y += -I$(KO_CODE_PATH)/../imgsys/common/
 ccflags-y += -I$(KO_CODE_PATH)/../imgsys/imgsys/isp71/
 ccflags-y += -I$(DEVICE_MODULES_PATH)/drivers/misc/mediatek/mtk-interconnect/
