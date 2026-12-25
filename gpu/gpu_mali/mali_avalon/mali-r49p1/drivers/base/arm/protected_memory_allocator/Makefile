@@ -25,7 +25,7 @@ ccflags-y = -I$(KO_CODE_PATH)/../../../gpu/arm/midgard/include \
             -I$(srctree)/drivers/misc/mediatek/trusted_mem/public
 subdir-ccflags-y += $(ccflags-y)
 
-ifeq ($(CONFIG_MALI_PROTECTED_MEMORY_ALLOCATOR), y)
+ifneq ($(filter y m,$(CONFIG_MALI_PROTECTED_MEMORY_ALLOCATOR)),)
 ifeq ($(MTK_PLATFORM_VERSION), mt6989)
 CONFIG_MALI_MTK_GPU_IOMMU := y
 CONFIG_MALI_MTK_GPU_PMA_PAGE_HEAP := n
